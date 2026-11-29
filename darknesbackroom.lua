@@ -1,5 +1,6 @@
 -- // DARKNES Hub | Backroom (Optimized Fast Load)
 -- // Map: [KITTY] Ruang Belakang
+-- // Dibuat oleh Opt
 
 local success, Rayfield = pcall(function()
     return loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
@@ -61,7 +62,7 @@ end
 local Main = Window:CreateTab("Main", 4483362458)
 Main:CreateSection("Welcome")
 Main:CreateLabel("Welcome @" .. LocalPlayer.Name)
-Main:CreateLabel("Script optimized • Fast Load")
+Main:CreateLabel("Noted: Hub/script ini masih tahap pengembangan dan akan diperbarui lagi, tunggu update selanjutnya di komunitas resmi DARKNES Hub! Terima kasih!")
 
 Main:CreateButton({
     Name = "Copy Telegram",
@@ -90,7 +91,7 @@ Visual:CreateToggle({
         ClearESP(function(v) return Players:FindFirstChild(v.Name) end)
         if on then
             for _, p in pairs(Players:GetPlayers()) do
-                if p \~= LocalPlayer and p.Character then
+                if p ~= LocalPlayer and p.Character then
                     MakeESP(p.Character, _G.EspBlue and Color3.fromRGB(0,150,255) or Color3.fromRGB(255,255,255))
                 end
             end
@@ -285,7 +286,7 @@ Player:CreateToggle({
         local function Apply(c)
             if not c then return end
             for _, v in pairs(c:GetDescendants()) do
-                if v:IsA("BasePart") and v.Name \~= "HumanoidRootPart" then
+                if v:IsA("BasePart") and v.Name ~= "HumanoidRootPart" then
                     v.Transparency = on and 1 or 0
                     v.LocalTransparencyModifier = on and 1 or 0
                 elseif v:IsA("Decal") or v:IsA("Texture") then
@@ -344,7 +345,7 @@ local drop = TP:CreateDropdown({
 local function RefreshDrop()
     local list = {"None"}
     for _, p in pairs(Players:GetPlayers()) do
-        if p \~= LocalPlayer then table.insert(list, p.Name) end
+        if p ~= LocalPlayer then table.insert(list, p.Name) end
     end
     drop:Refresh(list)
 end
@@ -355,7 +356,7 @@ RefreshDrop()
 TP:CreateButton({
     Name = "TP ke Player",
     Callback = function()
-        if selected and selected \~= "None" then
+        if selected and selected ~= "None" then
             local t = Players:FindFirstChild(selected)
             if t and t.Character and t.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
                 LocalPlayer.Character.HumanoidRootPart.CFrame = t.Character.HumanoidRootPart.CFrame + Vector3.new(0,3,0)
@@ -429,6 +430,43 @@ Combat:CreateToggle({
                                 if d < dist and d < 180 then
                                     best = v.HumanoidRootPart
                                     dist = d
+                                end
+                            end
+                        end
+                    end
+                end
+                if best then
+                    Camera.CFrame = CFrame.new(Camera.CFrame.Position, best.Position)
+                end
+            end)
+        end
+    end
+})
+
+-- AIMLOCK HEAD
+Combat:CreateToggle({
+    Name = "Aimlock Head (Entity)",
+    CurrentValue = false,
+    Flag = "AimHead",
+    Callback = function(on)
+        _G.AimHead = on
+        Kill("AimHead")
+        if on then
+            Connections.AimHead = RunService.RenderStepped:Connect(function()
+                local best, dist = nil, 999
+                for _, v in pairs(Workspace:GetDescendants()) do
+                    if v:IsA("Model") then
+                        local n = v.Name:lower()
+                        if n:find("entity") or n:find("kitty") or n:find("monster") or n:find("smiler") or n:find("hound") then
+                            local targetPart = v:FindFirstChild("Head") or v:FindFirstChild("head") or v:FindFirstChild("HumanoidRootPart")
+                            if targetPart then
+                                local pos, onScreen = Camera:WorldToViewportPoint(targetPart.Position)
+                                if onScreen and pos.Z > 0 then
+                                    local d = (Camera.CFrame.Position - targetPart.Position).Magnitude
+                                    if d < dist and d < 180 then
+                                        best = targetPart
+                                        dist = d
+                                    end
                                 end
                             end
                         end

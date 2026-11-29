@@ -1,4 +1,7 @@
 --[[ DARKNES HUB - MAIN LOADER ]]
+-- // Hanya mendukung map [KITTY] Ruang Belakang
+-- // 100% Support Delta Executor
+
 local url = "https://raw.githubusercontent.com/SBRLENZ/darknesshub-hub/main/"
 local bypass = "?v=" .. tostring(tick())
 
@@ -21,22 +24,9 @@ local function Load(scr)
     end
 end
 
--- DETEKSI MAP
-if PlaceId == 750114916 or GameName:find("opah") or GameName:find("malam") then
-    Load("darknesopah.lua")
-
-elseif GameName:find("brookhaven") then
-    Load("colihub.lua")
-
-elseif GameName:find("evade") then
-    Load("darknesevade.lua")
-
-elseif GameName:find("math") or GameName:find("matematika") or GameName:find("balapan") then
-    Load("darknesmath.lua")
-
-elseif GameName:find("backrooms") or GameName:find("KITTY Ruang Belakang") or GameName:find("ruang belakang") then
+-- DETEKSI MAP (Hanya Backrooms Kitty)
+if GameName:find("kitty") or GameName:find("ruang belakang") or GameName:find("backrooms") then
     Load("darknesbackroom.lua")
-
 else
     game:GetService("StarterGui"):SetCore("SendNotification", {
         Title = "DARKNES HUB",
