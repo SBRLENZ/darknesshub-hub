@@ -1,9 +1,14 @@
--- // DARKNES Hub
+-- // DARKNES Hub | Backroom (Optimized Fast Load)
 -- // Map: [KITTY] Ruang Belakang
--- // File: darknesbackroom.lua
--- // Fixed & cleaned by Opt
 
-local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+local success, Rayfield = pcall(function()
+    return loadstring(game:HttpGet("https://sirius.menu/rayfield"))()
+end)
+if not success or not Rayfield then
+    warn("[DARKNES] Gagal load Rayfield")
+    return
+end
+
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -13,13 +18,9 @@ local Camera = Workspace.CurrentCamera
 
 local Window = Rayfield:CreateWindow({
     Name = "DARKNES Hub",
-    LoadingTitle = "Memuat DARKNES Hub...",
+    LoadingTitle = "DARKNES Hub",
     LoadingSubtitle = "by Opt",
-    ConfigurationSaving = {
-        Enabled = true,
-        FolderName = "DarknesHub",
-        FileName = "DarknesConfig"
-    },
+    ConfigurationSaving = {Enabled = false},
     KeySystem = false
 })
 
@@ -28,516 +29,471 @@ local EspFolder = Instance.new("Folder")
 EspFolder.Name = "DARKNES_ESP"
 EspFolder.Parent = game:GetService("CoreGui")
 
-local function safeDisconnect(name)
+local function Kill(name)
     if Connections[name] then
         Connections[name]:Disconnect()
         Connections[name] = nil
     end
 end
 
-local function createESP(object, color)
-    if not object or not object.Parent then return end
-    local existing = EspFolder:FindFirstChild(object.Name)
-    if existing then existing:Destroy() end
-
-    local highlight = Instance.new("Highlight")
-    highlight.Name = object.Name
-    highlight.Adornee = object
-    highlight.FillColor = color
-    highlight.FillTransparency = 0.5
-    highlight.OutlineColor = color
-    highlight.OutlineTransparency = 0
-    highlight.Parent = EspFolder
-    return highlight
+local function MakeESP(obj, color)
+    if not obj or not obj.Parent then return end
+    if EspFolder:FindFirstChild(obj.Name) then return end
+    local h = Instance.new("Highlight")
+    h.Name = obj.Name
+    h.Adornee = obj
+    h.FillColor = color
+    h.FillTransparency = 0.55
+    h.OutlineColor = color
+    h.OutlineTransparency = 0
+    h.Parent = EspFolder
 end
 
-local function clearESP(filter)
+local function ClearESP(check)
     for _, v in pairs(EspFolder:GetChildren()) do
-        if filter then
-            if filter(v) then v:Destroy() end
-        else
+        if not check or check(v) then
             v:Destroy()
         end
     end
 end
 
-local MainTab = Window:CreateTab("Main", 4483362458)
+-- ================= MAIN =================
+local Main = Window:CreateTab("Main", 4483362458)
+Main:CreateSection("Welcome")
+Main:CreateLabel("Welcome @" .. LocalPlayer.Name)
+Main:CreateLabel("Script optimized • Fast Load")
 
-MainTab:CreateSection("Welcome")
-MainTab:CreateLabel("Welcome @" .. LocalPlayer.Name .. "! Apa kabar?")
-MainTab:CreateLabel("Noted: Hub/script ini masih tahap pengembangan dan akan diperbarui lagi, tunggu update selanjutnya di komunitas resmi DARKNES Hub! Terima kasih!")
-
-MainTab:CreateSection("Komunitas Resmi")
-MainTab:CreateButton({
-    Name = "Channel Telegram DARKNES Hub",
+Main:CreateButton({
+    Name = "Copy Telegram",
     Callback = function()
         setclipboard("https://t.me/Darknes_Hub")
-        Rayfield:Notify({Title = "DARKNES Hub", Content = "Link Telegram disalin ke clipboard!", Duration = 3})
-    end,
+        Rayfield:Notify({Title="DARKNES", Content="Telegram dicopy", Duration=2})
+    end
 })
-MainTab:CreateButton({
-    Name = "Channel Discord DARKNES Hub",
+Main:CreateButton({
+    Name = "Copy Discord",
     Callback = function()
         setclipboard("https://discord.gg/jzDxbbJhy")
-        Rayfield:Notify({Title = "DARKNES Hub", Content = "Link Discord disalin ke clipboard!", Duration = 3})
-    end,
+        Rayfield:Notify({Title="DARKNES", Content="Discord dicopy", Duration=2})
+    end
 })
 
-local VisualTab = Window:CreateTab("Visual", 4483362458)
+-- ================= VISUAL =================
+local Visual = Window:CreateTab("Visual", 4483362458)
 
-VisualTab:CreateToggle({
+Visual:CreateToggle({
     Name = "ESP Player",
     CurrentValue = false,
     Flag = "EspPlayer",
-    Callback = function(Value)
-        _G.EspPlayer = Value
-        clearESP(function(v)
-            return Players:FindFirstChild(v.Name) \~= nil
-        end)
-
-        if Value then
-            for _, plr in pairs(Players:GetPlayers()) do
-                if plr \~= LocalPlayer and plr.Character then
-                    createESP(plr.Character, Color3.fromRGB(255, 255, 255))
+    Callback = function(on)
+        _G.EspPlayer = on
+        ClearESP(function(v) return Players:FindFirstChild(v.Name) end)
+        if on then
+            for _, p in pairs(Players:GetPlayers()) do
+                if p \~= LocalPlayer and p.Character then
+                    MakeESP(p.Character, _G.EspBlue and Color3.fromRGB(0,150,255) or Color3.fromRGB(255,255,255))
                 end
             end
-
-            safeDisconnect("EspPlayerAdded")
-            Connections.EspPlayerAdded = Players.PlayerAdded:Connect(function(plr)
-                plr.CharacterAdded:Connect(function(char)
+            Kill("EspPlr")
+            Connections.EspPlr = Players.PlayerAdded:Connect(function(p)
+                p.CharacterAdded:Connect(function(c)
+                    task.wait(0.4)
                     if _G.EspPlayer then
-                        task.wait(0.5)
-                        createESP(char, _G.EspPlayerBlue and Color3.fromRGB(0, 150, 255) or Color3.fromRGB(255, 255, 255))
+                        MakeESP(c, _G.EspBlue and Color3.fromRGB(0,150,255) or Color3.fromRGB(255,255,255))
                     end
                 end)
             end)
-
-            for _, plr in pairs(Players:GetPlayers()) do
-                if plr \~= LocalPlayer then
-                    plr.CharacterAdded:Connect(function(char)
-                        if _G.EspPlayer then
-                            task.wait(0.5)
-                            createESP(char, _G.EspPlayerBlue and Color3.fromRGB(0, 150, 255) or Color3.fromRGB(255, 255, 255))
-                        end
-                    end)
-                end
-            end
+        else
+            Kill("EspPlr")
         end
-    end,
+    end
 })
 
-VisualTab:CreateToggle({
-    Name = "ESP Player Berwarna Biru",
+Visual:CreateToggle({
+    Name = "ESP Player Biru",
     CurrentValue = false,
-    Flag = "EspPlayerBlue",
-    Callback = function(Value)
-        _G.EspPlayerBlue = Value
+    Flag = "EspBlue",
+    Callback = function(on)
+        _G.EspBlue = on
         if _G.EspPlayer then
             for _, v in pairs(EspFolder:GetChildren()) do
                 if Players:FindFirstChild(v.Name) then
-                    local color = Value and Color3.fromRGB(0, 150, 255) or Color3.fromRGB(255, 255, 255)
-                    v.FillColor = color
-                    v.OutlineColor = color
+                    local col = on and Color3.fromRGB(0,150,255) or Color3.fromRGB(255,255,255)
+                    v.FillColor = col
+                    v.OutlineColor = col
                 end
             end
         end
-    end,
+    end
 })
 
-VisualTab:CreateToggle({
+Visual:CreateToggle({
     Name = "ESP Entity",
     CurrentValue = false,
     Flag = "EspEntity",
-    Callback = function(Value)
-        _G.EspEntity = Value
-        clearESP(function(v)
-            return Players:FindFirstChild(v.Name) == nil and not string.find(v.Name:lower(), "portal")
+    Callback = function(on)
+        _G.EspEntity = on
+        ClearESP(function(v)
+            return not Players:FindFirstChild(v.Name) and not string.find(v.Name:lower(),"portal")
         end)
-
-        if Value then
-            local function scanEntities()
+        if on then
+            local function Scan()
                 for _, v in pairs(Workspace:GetDescendants()) do
-                    if v:IsA("Model") and (string.find(v.Name:lower(), "entity") or string.find(v.Name:lower(), "monster") or string.find(v.Name:lower(), "kitty") or string.find(v.Name:lower(), "smiler") or string.find(v.Name:lower(), "hound")) then
-                        if not EspFolder:FindFirstChild(v.Name) then
-                            createESP(v, _G.EspEntityRed and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(255, 255, 255))
+                    if v:IsA("Model") then
+                        local n = v.Name:lower()
+                        if (n:find("entity") or n:find("monster") or n:find("kitty") or n:find("smiler") or n:find("hound")) and not EspFolder:FindFirstChild(v.Name) then
+                            MakeESP(v, _G.EspRed and Color3.fromRGB(255,0,0) or Color3.fromRGB(255,255,255))
                         end
                     end
                 end
             end
-            scanEntities()
-
-            safeDisconnect("EspEntityScan")
-            Connections.EspEntityScan = RunService.Heartbeat:Connect(function()
-                if _G.EspEntity then
-                    scanEntities()
-                end
+            Scan()
+            Kill("EspEnt")
+            Connections.EspEnt = RunService.Heartbeat:Connect(function()
+                if tick() % 1.2 < 0.03 then Scan() end
             end)
         else
-            safeDisconnect("EspEntityScan")
+            Kill("EspEnt")
         end
-    end,
+    end
 })
 
-VisualTab:CreateToggle({
-    Name = "ESP Entity Warna Merah",
+Visual:CreateToggle({
+    Name = "ESP Entity Merah",
     CurrentValue = false,
-    Flag = "EspEntityRed",
-    Callback = function(Value)
-        _G.EspEntityRed = Value
+    Flag = "EspRed",
+    Callback = function(on)
+        _G.EspRed = on
         if _G.EspEntity then
             for _, v in pairs(EspFolder:GetChildren()) do
-                if Players:FindFirstChild(v.Name) == nil and not string.find(v.Name:lower(), "portal") then
-                    local color = Value and Color3.fromRGB(255, 0, 0) or Color3.fromRGB(255, 255, 255)
-                    v.FillColor = color
-                    v.OutlineColor = color
+                if not Players:FindFirstChild(v.Name) then
+                    local col = on and Color3.fromRGB(255,0,0) or Color3.fromRGB(255,255,255)
+                    v.FillColor = col
+                    v.OutlineColor = col
                 end
             end
         end
-    end,
+    end
 })
 
-VisualTab:CreateToggle({
+Visual:CreateToggle({
     Name = "ESP Portal",
     CurrentValue = false,
     Flag = "EspPortal",
-    Callback = function(Value)
-        _G.EspPortal = Value
-        clearESP(function(v)
-            return string.find(v.Name:lower(), "portal") or string.find(v.Name:lower(), "door")
-        end)
-
-        if Value then
-            local function scanPortals()
+    Callback = function(on)
+        _G.EspPortal = on
+        ClearESP(function(v) return v.Name:lower():find("portal") or v.Name:lower():find("door") end)
+        if on then
+            local function Scan()
                 for _, v in pairs(Workspace:GetDescendants()) do
-                    if v:IsA("BasePart") and (string.find(v.Name:lower(), "portal") or string.find(v.Name:lower(), "door") or string.find(v.Name:lower(), "exit")) then
-                        if not EspFolder:FindFirstChild(v.Name) then
-                            createESP(v, _G.EspPortalGreen and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 255, 255))
+                    if v:IsA("BasePart") then
+                        local n = v.Name:lower()
+                        if (n:find("portal") or n:find("door") or n:find("exit")) and not EspFolder:FindFirstChild(v.Name) then
+                            MakeESP(v, _G.EspGreen and Color3.fromRGB(0,255,0) or Color3.fromRGB(255,255,255))
                         end
                     end
                 end
             end
-            scanPortals()
-
-            safeDisconnect("EspPortalScan")
-            Connections.EspPortalScan = RunService.Heartbeat:Connect(function()
-                if _G.EspPortal then
-                    scanPortals()
-                end
+            Scan()
+            Kill("EspPort")
+            Connections.EspPort = RunService.Heartbeat:Connect(function()
+                if tick() % 1.5 < 0.03 then Scan() end
             end)
         else
-            safeDisconnect("EspPortalScan")
+            Kill("EspPort")
         end
-    end,
+    end
 })
 
-VisualTab:CreateToggle({
-    Name = "ESP Portal Warna Hijau",
+Visual:CreateToggle({
+    Name = "ESP Portal Hijau",
     CurrentValue = false,
-    Flag = "EspPortalGreen",
-    Callback = function(Value)
-        _G.EspPortalGreen = Value
+    Flag = "EspGreen",
+    Callback = function(on)
+        _G.EspGreen = on
         if _G.EspPortal then
             for _, v in pairs(EspFolder:GetChildren()) do
-                if string.find(v.Name:lower(), "portal") or string.find(v.Name:lower(), "door") then
-                    local color = Value and Color3.fromRGB(0, 255, 0) or Color3.fromRGB(255, 255, 255)
-                    v.FillColor = color
-                    v.OutlineColor = color
+                if v.Name:lower():find("portal") or v.Name:lower():find("door") then
+                    local col = on and Color3.fromRGB(0,255,0) or Color3.fromRGB(255,255,255)
+                    v.FillColor = col
+                    v.OutlineColor = col
                 end
             end
         end
-    end,
+    end
 })
 
-VisualTab:CreateToggle({
+Visual:CreateToggle({
     Name = "Fullbright",
     CurrentValue = false,
-    Flag = "Fullbright",
-    Callback = function(Value)
-        if Value then
-            Lighting.Ambient = Color3.fromRGB(255, 255, 255)
-            Lighting.OutdoorAmbient = Color3.fromRGB(255, 255, 255)
-            Lighting.Brightness = 3
+    Flag = "FB",
+    Callback = function(on)
+        if on then
+            Lighting.Ambient = Color3.new(1,1,1)
+            Lighting.OutdoorAmbient = Color3.new(1,1,1)
+            Lighting.Brightness = 2.5
             Lighting.ClockTime = 12
-            Lighting.FogEnd = 100000
+            Lighting.FogEnd = 9e9
         else
-            Lighting.Ambient = Color3.fromRGB(0, 0, 0)
-            Lighting.OutdoorAmbient = Color3.fromRGB(128, 128, 128)
+            Lighting.Ambient = Color3.new(0,0,0)
+            Lighting.OutdoorAmbient = Color3.fromRGB(128,128,128)
             Lighting.Brightness = 1
             Lighting.ClockTime = 14
         end
-    end,
+    end
 })
 
-VisualTab:CreateToggle({
+Visual:CreateToggle({
     Name = "No Fog",
     CurrentValue = false,
     Flag = "NoFog",
-    Callback = function(Value)
-        if Value then
-            Lighting.FogEnd = 100000
-            Lighting.FogStart = 0
-        else
-            Lighting.FogEnd = 1000
-            Lighting.FogStart = 0
-        end
-    end,
+    Callback = function(on)
+        Lighting.FogEnd = on and 9e9 or 1000
+        Lighting.FogStart = 0
+    end
 })
 
-local PlayerTab = Window:CreateTab("Player", 4483362458)
+-- ================= PLAYER =================
+local Player = Window:CreateTab("Player", 4483362458)
 
-PlayerTab:CreateToggle({
-    Name = "No Clip",
+Player:CreateToggle({
+    Name = "NoClip",
     CurrentValue = false,
     Flag = "NoClip",
-    Callback = function(Value)
-        _G.NoClip = Value
-        safeDisconnect("NoClip")
-        if Value then
-            Connections.NoClip = RunService.Stepped:Connect(function()
-                if LocalPlayer.Character then
-                    for _, v in pairs(LocalPlayer.Character:GetDescendants()) do
-                        if v:IsA("BasePart") then
-                            v.CanCollide = false
-                        end
+    Callback = function(on)
+        _G.NoClip = on
+        Kill("NC")
+        if on then
+            Connections.NC = RunService.Stepped:Connect(function()
+                local c = LocalPlayer.Character
+                if c then
+                    for _, p in pairs(c:GetDescendants()) do
+                        if p:IsA("BasePart") then p.CanCollide = false end
                     end
                 end
             end)
         end
-    end,
+    end
 })
 
-PlayerTab:CreateToggle({
-    Name = "Invisible (Username & Karakter tak terlihat)",
+Player:CreateToggle({
+    Name = "Invisible",
     CurrentValue = false,
-    Flag = "Invisible",
-    Callback = function(Value)
-        _G.Invisible = Value
-        local function applyInvisible(char)
-            if not char then return end
-            for _, v in pairs(char:GetDescendants()) do
+    Flag = "Inv",
+    Callback = function(on)
+        _G.Inv = on
+        local function Apply(c)
+            if not c then return end
+            for _, v in pairs(c:GetDescendants()) do
                 if v:IsA("BasePart") and v.Name \~= "HumanoidRootPart" then
-                    v.Transparency = Value and 1 or 0
-                    v.LocalTransparencyModifier = Value and 1 or 0
+                    v.Transparency = on and 1 or 0
+                    v.LocalTransparencyModifier = on and 1 or 0
                 elseif v:IsA("Decal") or v:IsA("Texture") then
-                    v.Transparency = Value and 1 or 0
+                    v.Transparency = on and 1 or 0
                 elseif v:IsA("BillboardGui") or v:IsA("SurfaceGui") then
-                    v.Enabled = not Value
+                    v.Enabled = not on
                 end
             end
-            local head = char:FindFirstChild("Head")
-            if head then
-                local nameTag = head:FindFirstChildOfClass("BillboardGui")
-                if nameTag then nameTag.Enabled = not Value end
-            end
         end
-
-        applyInvisible(LocalPlayer.Character)
-
-        safeDisconnect("InvisibleChar")
-        if Value then
-            Connections.InvisibleChar = LocalPlayer.CharacterAdded:Connect(function(char)
-                task.wait(0.3)
-                applyInvisible(char)
+        Apply(LocalPlayer.Character)
+        Kill("InvChar")
+        if on then
+            Connections.InvChar = LocalPlayer.CharacterAdded:Connect(function(c)
+                task.wait(0.25)
+                Apply(c)
             end)
         end
-    end,
+    end
 })
 
-PlayerTab:CreateToggle({
+Player:CreateToggle({
     Name = "Auto Wake Up",
     CurrentValue = false,
-    Flag = "AutoWakeUp",
-    Callback = function(Value)
-        _G.AutoWakeUp = Value
-        safeDisconnect("AutoWakeUp")
-        if Value then
-            Connections.AutoWakeUp = RunService.Heartbeat:Connect(function()
-                if LocalPlayer.Character then
-                    local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
-                    if humanoid then
-                        local state = humanoid:GetState()
-                        if state == Enum.HumanoidStateType.Physics or state == Enum.HumanoidStateType.Ragdoll or state == Enum.HumanoidStateType.FallingDown then
-                            humanoid.PlatformStand = false
-                            humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
-                        end
+    Flag = "Wake",
+    Callback = function(on)
+        _G.Wake = on
+        Kill("Wake")
+        if on then
+            Connections.Wake = RunService.Heartbeat:Connect(function()
+                local h = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+                if h then
+                    local s = h:GetState()
+                    if s == Enum.HumanoidStateType.Physics or s == Enum.HumanoidStateType.Ragdoll or s == Enum.HumanoidStateType.FallingDown then
+                        h.PlatformStand = false
+                        h:ChangeState(Enum.HumanoidStateType.GettingUp)
                     end
                 end
             end)
         end
-    end,
+    end
 })
 
-local TeleportTab = Window:CreateTab("Teleport", 4483362458)
+-- ================= TELEPORT =================
+local TP = Window:CreateTab("Teleport", 4483362458)
+local selected = nil
 
-local selectedPlayer = nil
-local playerDropdown = TeleportTab:CreateDropdown({
-    Name = "Pilih Player (Selected)",
+local drop = TP:CreateDropdown({
+    Name = "Pilih Player",
     Options = {"None"},
     CurrentOption = {"None"},
     MultipleOptions = false,
-    Flag = "SelectedPlayer",
-    Callback = function(Option)
-        selectedPlayer = Option[1]
-    end,
+    Flag = "SelPlr",
+    Callback = function(o) selected = o[1] end
 })
 
-local function updateDropdown()
-    local plrs = {"None"}
+local function RefreshDrop()
+    local list = {"None"}
     for _, p in pairs(Players:GetPlayers()) do
-        if p \~= LocalPlayer then
-            table.insert(plrs, p.Name)
+        if p \~= LocalPlayer then table.insert(list, p.Name) end
+    end
+    drop:Refresh(list)
+end
+Players.PlayerAdded:Connect(RefreshDrop)
+Players.PlayerRemoving:Connect(RefreshDrop)
+RefreshDrop()
+
+TP:CreateButton({
+    Name = "TP ke Player",
+    Callback = function()
+        if selected and selected \~= "None" then
+            local t = Players:FindFirstChild(selected)
+            if t and t.Character and t.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                LocalPlayer.Character.HumanoidRootPart.CFrame = t.Character.HumanoidRootPart.CFrame + Vector3.new(0,3,0)
+            end
         end
     end
-    playerDropdown:Refresh(plrs)
-end
-
-Players.PlayerAdded:Connect(updateDropdown)
-Players.PlayerRemoving:Connect(updateDropdown)
-updateDropdown()
-
-TeleportTab:CreateButton({
-    Name = "Teleport to Player",
-    Callback = function()
-        if selectedPlayer and selectedPlayer \~= "None" then
-            local target = Players:FindFirstChild(selectedPlayer)
-            if target and target.Character and target.Character:FindFirstChild("HumanoidRootPart") and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-                LocalPlayer.Character.HumanoidRootPart.CFrame = target.Character.HumanoidRootPart.CFrame + Vector3.new(0, 3, 0)
-            end
-        end
-    end,
 })
 
-TeleportTab:CreateButton({
-    Name = "Teleport to Portal (Lobby Awal)",
+TP:CreateButton({
+    Name = "TP Portal / Lobby",
     Callback = function()
-        if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then return end
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
         for _, v in pairs(Workspace:GetDescendants()) do
-            if v:IsA("BasePart") and (string.find(v.Name:lower(), "portal") or string.find(v.Name:lower(), "spawn") or string.find(v.Name:lower(), "lobby")) then
-                LocalPlayer.Character.HumanoidRootPart.CFrame = v.CFrame + Vector3.new(0, 5, 0)
-                break
+            if v:IsA("BasePart") then
+                local n = v.Name:lower()
+                if n:find("portal") or n:find("spawn") or n:find("lobby") then
+                    hrp.CFrame = v.CFrame + Vector3.new(0,5,0)
+                    break
+                end
             end
         end
-    end,
+    end
 })
 
-TeleportTab:CreateButton({
-    Name = "Teleport to Main Lobby",
+TP:CreateButton({
+    Name = "TP Main Lobby",
     Callback = function()
-        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
-            LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(0, 10, 0)
-        end
-    end,
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then hrp.CFrame = CFrame.new(0,10,0) end
+    end
 })
 
-TeleportTab:CreateButton({
-    Name = "Teleport ke Bunker (Nuklir)",
+TP:CreateButton({
+    Name = "TP Bunker",
     Callback = function()
-        if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then return end
+        local hrp = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
         for _, v in pairs(Workspace:GetDescendants()) do
-            if v:IsA("BasePart") and (string.find(v.Name:lower(), "bunker") or string.find(v.Name:lower(), "nuclear") or string.find(v.Name:lower(), "nuklir")) then
-                LocalPlayer.Character.HumanoidRootPart.CFrame = v.CFrame + Vector3.new(0, 5, 0)
-                break
+            if v:IsA("BasePart") then
+                local n = v.Name:lower()
+                if n:find("bunker") or n:find("nuclear") or n:find("nuklir") then
+                    hrp.CFrame = v.CFrame + Vector3.new(0,5,0)
+                    break
+                end
             end
         end
-    end,
+    end
 })
 
-local CombatTab = Window:CreateTab("Combat", 4483362458)
+-- ================= COMBAT =================
+local Combat = Window:CreateTab("Combat", 4483362458)
 
-CombatTab:CreateToggle({
-    Name = "Aimlock (Entity di layar)",
+Combat:CreateToggle({
+    Name = "Aimlock Entity",
     CurrentValue = false,
-    Flag = "Aimlock",
-    Callback = function(Value)
-        _G.Aimlock = Value
-        safeDisconnect("Aimlock")
-        if Value then
-            Connections.Aimlock = RunService.RenderStepped:Connect(function()
-                local closest = nil
-                local shortest = math.huge
+    Flag = "Aim",
+    Callback = function(on)
+        _G.Aim = on
+        Kill("Aim")
+        if on then
+            Connections.Aim = RunService.RenderStepped:Connect(function()
+                local best, dist = nil, 999
                 for _, v in pairs(Workspace:GetDescendants()) do
                     if v:IsA("Model") and v:FindFirstChild("HumanoidRootPart") then
-                        local name = v.Name:lower()
-                        if string.find(name, "entity") or string.find(name, "kitty") or string.find(name, "monster") or string.find(name, "smiler") or string.find(name, "hound") then
+                        local n = v.Name:lower()
+                        if n:find("entity") or n:find("kitty") or n:find("monster") or n:find("smiler") or n:find("hound") then
                             local pos, onScreen = Camera:WorldToViewportPoint(v.HumanoidRootPart.Position)
                             if onScreen and pos.Z > 0 then
-                                local dist = (Camera.CFrame.Position - v.HumanoidRootPart.Position).Magnitude
-                                if dist < shortest and dist < 200 then
-                                    closest = v.HumanoidRootPart
-                                    shortest = dist
+                                local d = (Camera.CFrame.Position - v.HumanoidRootPart.Position).Magnitude
+                                if d < dist and d < 180 then
+                                    best = v.HumanoidRootPart
+                                    dist = d
                                 end
                             end
                         end
                     end
                 end
-                if closest then
-                    Camera.CFrame = CFrame.new(Camera.CFrame.Position, closest.Position)
+                if best then
+                    Camera.CFrame = CFrame.new(Camera.CFrame.Position, best.Position)
                 end
             end)
         end
-    end,
+    end
 })
 
-CombatTab:CreateToggle({
+Combat:CreateToggle({
     Name = "Auto Reload",
     CurrentValue = false,
-    Flag = "AutoReload",
-    Callback = function(Value)
-        _G.AutoReload = Value
-        safeDisconnect("AutoReload")
-        if Value then
-            Connections.AutoReload = RunService.Heartbeat:Connect(function()
-                if LocalPlayer.Character then
-                    local tool = LocalPlayer.Character:FindFirstChildOfClass("Tool")
-                    if tool then
-                        local ammo = tool:FindFirstChild("Ammo") or tool:FindFirstChild("Clip") or tool:FindFirstChild("Bullets")
-                        if ammo and (ammo:IsA("IntValue") or ammo:IsA("NumberValue")) and ammo.Value <= 0 then
-                            local reload = tool:FindFirstChild("Reload") or tool:FindFirstChild("reload")
-                            if reload and reload:IsA("RemoteEvent") then
-                                reload:FireServer()
-                            elseif tool:FindFirstChild("RemoteEvent") then
-                                tool.RemoteEvent:FireServer("Reload")
-                            end
+    Flag = "Reload",
+    Callback = function(on)
+        _G.Reload = on
+        Kill("Reload")
+        if on then
+            Connections.Reload = RunService.Heartbeat:Connect(function()
+                local tool = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Tool")
+                if tool then
+                    local ammo = tool:FindFirstChild("Ammo") or tool:FindFirstChild("Clip") or tool:FindFirstChild("Bullets")
+                    if ammo and ammo.Value <= 0 then
+                        local r = tool:FindFirstChild("Reload") or tool:FindFirstChild("reload")
+                        if r and r:IsA("RemoteEvent") then
+                            r:FireServer()
                         end
                     end
                 end
             end)
         end
-    end,
+    end
 })
 
-CombatTab:CreateToggle({
+Combat:CreateToggle({
     Name = "Instant Interact",
     CurrentValue = false,
-    Flag = "InstantInteract",
-    Callback = function(Value)
-        _G.InstantInteract = Value
-        safeDisconnect("InstantInteract")
-        if Value then
-            local function applyInstant()
-                for _, v in pairs(Workspace:GetDescendants()) do
-                    if v:IsA("ProximityPrompt") then
-                        v.HoldDuration = 0
-                        v.MaxActivationDistance = 150
-                        v.RequiresLineOfSight = false
-                    end
+    Flag = "Instant",
+    Callback = function(on)
+        _G.Instant = on
+        Kill("Instant")
+        if on then
+            for _, v in pairs(Workspace:GetDescendants()) do
+                if v:IsA("ProximityPrompt") then
+                    v.HoldDuration = 0
+                    v.MaxActivationDistance = 120
+                    v.RequiresLineOfSight = false
                 end
             end
-            applyInstant()
-            Connections.InstantInteract = Workspace.DescendantAdded:Connect(function(v)
-                if v:IsA("ProximityPrompt") and _G.InstantInteract then
+            Connections.Instant = Workspace.DescendantAdded:Connect(function(v)
+                if v:IsA("ProximityPrompt") and _G.Instant then
                     v.HoldDuration = 0
-                    v.MaxActivationDistance = 150
+                    v.MaxActivationDistance = 120
                     v.RequiresLineOfSight = false
                 end
             end)
         end
-    end,
+    end
 })
 
 Rayfield:Notify({
     Title = "DARKNES Hub",
-    Content = "Script darknesbackroom.lua berhasil dimuat! (Fixed EOF)",
-    Duration = 5,
-    Image = 4483362458,
+    Content = "Backroom loaded (Fast)",
+    Duration = 3
 })
