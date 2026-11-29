@@ -1,7 +1,4 @@
---[[ DARKNES HUB - MAIN LOADER ]]
--- // Hanya mendukung map [KITTY] Ruang Belakang
--- // 100% Support Delta Executor
-
+-- [[ DARKNES HUB - MAIN LOADER ]] --
 local url = "https://raw.githubusercontent.com/SBRLENZ/darknesshub-hub/main/"
 local bypass = "?v=" .. tostring(tick())
 
@@ -13,7 +10,6 @@ local function getGame()
 end
 
 local GameName = string.lower(getGame())
-local PlaceId = game.PlaceId
 
 local function Load(scr)
     local success, err = pcall(function()
@@ -24,8 +20,10 @@ local function Load(scr)
     end
 end
 
--- DETEKSI MAP (Hanya Backrooms Kitty)
-if GameName:find("kitty") or GameName:find("ruang belakang") or GameName:find("backrooms") then
+-- Deteksi Map Throw Food For Animals
+if GameName:find("throw food") or GameName:find("lemparkan makanan") or GameName:find("hewan") then
+    Load("darknesthrowfood.lua")
+elseif GameName:find("kitty") or GameName:find("ruang belakang") or GameName:find("backrooms") then
     Load("darknesbackroom.lua")
 else
     game:GetService("StarterGui"):SetCore("SendNotification", {
