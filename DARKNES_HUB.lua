@@ -34,7 +34,7 @@ elseif GameName:find("evade") then
 elseif GameName:find("math") or GameName:find("matematika") or GameName:find("balapan") then
     Load("darknesmath.lua")
 
-elseif GameName:find("backrooms") or GameName:find("kitty") or GameName:find("ruang belakang") or GameName:find("[KITTY] Ruang Belakang") then
+elseif GameName:find("backrooms") or GameName:find("KITTY Ruang Belakang") or GameName:find("ruang belakang") then
     Load("darknesbackroom.lua")
 
 else
