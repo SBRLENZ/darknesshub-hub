@@ -134,16 +134,17 @@ Visual:CreateToggle({
     Flag = "EspEntity",
     Callback = function(on)
         _G.EspEntity = on
-        ClearESP(function(v)
-            return not Players:FindFirstChild(v.Name) and not string.find(v.Name:lower(),"portal")
-        end)
+        ClearESP(function(v) return not Players:FindFirstChild(v.Name) and not string.find(v.Name:lower(),"portal") end)
         if on then
             local function Scan()
                 for _, v in pairs(Workspace:GetDescendants()) do
                     if v:IsA("Model") then
+                        local isEntity = v:FindFirstChildOfClass("Humanoid") ~= nil
                         local n = v.Name:lower()
-                        if (n:find("entity") or n:find("monster") or n:find("kitty") or n:find("smiler") or n:find("hound")) and not EspFolder:FindFirstChild(v.Name) then
-                            MakeESP(v, _G.EspRed and Color3.fromRGB(255,0,0) or Color3.fromRGB(255,255,255))
+                        if n:find("entity") or n:find("kitty") or n:find("monster") or n:find("smiler") or n:find("hound") or n:find("skeleton") or isEntity then
+                            if not Players:FindFirstChild(v.Name) and not EspFolder:FindFirstChild(v.Name) then
+                                MakeESP(v, _G.EspRed and Color3.fromRGB(255,0,0) or Color3.fromRGB(255,255,255))
+                            end
                         end
                     end
                 end
@@ -308,7 +309,7 @@ Player:CreateToggle({
 })
 
 Player:CreateToggle({
-    Name = "Auto Wake Up",
+    Name = "Auto Wake Up (Jump)",
     CurrentValue = false,
     Flag = "Wake",
     Callback = function(on)
@@ -321,6 +322,7 @@ Player:CreateToggle({
                     local s = h:GetState()
                     if s == Enum.HumanoidStateType.Physics or s == Enum.HumanoidStateType.Ragdoll or s == Enum.HumanoidStateType.FallingDown then
                         h.PlatformStand = false
+                        h.Jump = true
                         h:ChangeState(Enum.HumanoidStateType.GettingUp)
                     end
                 end
@@ -411,7 +413,7 @@ TP:CreateButton({
 local Combat = Window:CreateTab("Combat", 4483362458)
 
 Combat:CreateToggle({
-    Name = "Aimlock Entity",
+    Name = "Aimlock Entity / Head",
     CurrentValue = false,
     Flag = "Aim",
     Callback = function(on)
@@ -421,49 +423,18 @@ Combat:CreateToggle({
             Connections.Aim = RunService.RenderStepped:Connect(function()
                 local best, dist = nil, 999
                 for _, v in pairs(Workspace:GetDescendants()) do
-                    if v:IsA("Model") and v:FindFirstChild("HumanoidRootPart") then
-                        local n = v.Name:lower()
-                        if n:find("entity") or n:find("kitty") or n:find("monster") or n:find("smiler") or n:find("hound") then
-                            local pos, onScreen = Camera:WorldToViewportPoint(v.HumanoidRootPart.Position)
-                            if onScreen and pos.Z > 0 then
-                                local d = (Camera.CFrame.Position - v.HumanoidRootPart.Position).Magnitude
-                                if d < dist and d < 180 then
-                                    best = v.HumanoidRootPart
-                                    dist = d
-                                end
-                            end
-                        end
-                    end
-                end
-                if best then
-                    Camera.CFrame = CFrame.new(Camera.CFrame.Position, best.Position)
-                end
-            end)
-        end
-    end
-})
-
--- AIMLOCK HEAD
-Combat:CreateToggle({
-    Name = "Aimlock Head (Entity)",
-    CurrentValue = false,
-    Flag = "AimHead",
-    Callback = function(on)
-        _G.AimHead = on
-        Kill("AimHead")
-        if on then
-            Connections.AimHead = RunService.RenderStepped:Connect(function()
-                local best, dist = nil, 999
-                for _, v in pairs(Workspace:GetDescendants()) do
                     if v:IsA("Model") then
+                        local isEntity = v:FindFirstChildOfClass("Humanoid") ~= nil
                         local n = v.Name:lower()
-                        if n:find("entity") or n:find("kitty") or n:find("monster") or n:find("smiler") or n:find("hound") then
-                            local targetPart = v:FindFirstChild("Head") or v:FindFirstChild("head") or v:FindFirstChild("HumanoidRootPart")
+                        
+                        if (n:find("entity") or n:find("kitty") or n:find("monster") or n:find("smiler") or n:find("hound") or isEntity) and not Players:FindFirstChild(v.Name) then
+                            local targetPart = v:FindFirstChild("Head") or v:FindFirstChild("HumanoidRootPart") or v:FindFirstChild("Torso") or v:FindFirstChild("UpperTorso")
+                            
                             if targetPart then
                                 local pos, onScreen = Camera:WorldToViewportPoint(targetPart.Position)
                                 if onScreen and pos.Z > 0 then
                                     local d = (Camera.CFrame.Position - targetPart.Position).Magnitude
-                                    if d < dist and d < 180 then
+                                    if d < dist and d < 250 then
                                         best = targetPart
                                         dist = d
                                     end
